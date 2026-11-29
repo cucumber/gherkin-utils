@@ -117,7 +117,7 @@ By default, all elements are accepted, which means that if you want to do filter
 Here's an example:
 
 ```typescript
-import { GherkinDocumentWalker, rejectAllFilters } from '@cucumber/gherkin-utils';
+import { GherkinDocumentWalker, rejectAllFilters } from '@cucumber/gherkin-utils'
 
 // Only keeps scenarios which name include 'magic'
 const filter = new GherkinDocumentWalker({
@@ -127,7 +127,10 @@ const filter = new GherkinDocumentWalker({
 
 // Makes a list with all the scenario names
 const allScenarioNames: string[] = []
-const scenarioNameFinder = new GherkinDocumentWalker({}, {
-  handleScenario: (scenario) => allScenarioNames.push(scenario.name),
-})
+const scenarioNameFinder = new GherkinDocumentWalker(
+  {},
+  {
+    handleScenario: (scenario) => allScenarioNames.push(scenario.name),
+  }
+)
 ```
