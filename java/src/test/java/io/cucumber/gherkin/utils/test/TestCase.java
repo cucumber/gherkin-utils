@@ -41,7 +41,7 @@ class TestCase {
     }
 
     private  String getExpectedName(String name) {
-        return name + ".feature";
+        return name + ".feature.log";
     }
 
     private static String getName(Path actualPath) {
