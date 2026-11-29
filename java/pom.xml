@@ -10,14 +10,14 @@
     </parent>
 
     <artifactId>gherkin-utils</artifactId>
-    <version>13.0.0</version>
+    <version>13.0.1-SNAPSHOT</version>
     <packaging>jar</packaging>
     <name>Gherkin Utils</name>
     <description>Gherkin utils for doing things such as walking a Gherkin tree or pretty printing Gherkin files.
     </description>
 
     <properties>
-        <project.build.outputTimestamp>1795995445</project.build.outputTimestamp>
+        <project.build.outputTimestamp>1795995448</project.build.outputTimestamp>
         <osgi.bundle-symbolic-name>io.cucumber.gherkin.utils</osgi.bundle-symbolic-name>
     </properties>
 
@@ -25,7 +25,7 @@
         <connection>scm:git:https://github.com/cucumber/gherkin-utils.git</connection>
         <developerConnection>scm:git:git@github.com:cucumber/gherkin-utils.git</developerConnection>
         <url>https://github.com/cucumber/gherkin-utils.git</url>
-        <tag>v13.0.0</tag>
+        <tag>HEAD</tag>
     </scm>
 
     <dependencyManagement>
