@@ -1,6 +1,6 @@
 {
   "name": "@cucumber/gherkin-utils",
-  "version": "12.0.2",
+  "version": "13.0.0",
   "description": "Various Gherkin utilities",
   "type": "module",
   "main": "dist/index.js",

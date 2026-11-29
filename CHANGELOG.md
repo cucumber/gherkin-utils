@@ -6,8 +6,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+
+## [13.0.0] - 2026-11-30
 ### Changed
-- [Java] Rework and extract Gherkin pretty formatter to [`gherkin-pretty`](https://github.com/cucumber/gherkin-formatter/) ([#215](https://github.com/cucumber/gherkin-utils/pull/215)) 
+- [Java] Rework and extract Gherkin pretty formatter to [`gherkin-pretty`](https://github.com/cucumber/gherkin-formatter/) ([#215](https://github.com/cucumber/gherkin-utils/pull/215))
 
 ### Fixed
 - [JavaScript] Left-align non-number columns starting with number ([#179](https://github.com/cucumber/gherkin-utils/pull/179))
@@ -176,7 +178,8 @@ Run `npx @cucumber/gherkin-utils --help` for details about usage.
 ### Added
 - First release
 
-[Unreleased]: https://github.com/cucumber/gherkin-utils/compare/v12.0.2...HEAD
+[Unreleased]: https://github.com/cucumber/gherkin-utils/compare/v13.0.0...HEAD
+[13.0.0]: https://github.com/cucumber/gherkin-utils/compare/v12.0.2...v13.0.0
 [12.0.2]: https://github.com/cucumber/gherkin-utils/compare/v12.0.1...v12.0.2
 [12.0.1]: https://github.com/cucumber/gherkin-utils/compare/v12.0.0...v12.0.1
 [12.0.0]: https://github.com/cucumber/gherkin-utils/compare/v11.0.0...v12.0.0
