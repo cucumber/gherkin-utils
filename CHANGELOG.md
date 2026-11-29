@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Changed
+- [Java] Rework and extract Gherkin pretty formatter to [`gherkin-pretty`](https://github.com/cucumber/gherkin-formatter/) ([#215](https://github.com/cucumber/gherkin-utils/pull/215)) 
+
+## [12.0.2] - 2026-08-05
+### Fixed
+- [Java] Use version range for `org.jspecify:jspecify`
+
+## [12.0.1] - 2026-06-21
+### Fixed
+- [JavaScript] Remove namespace imports from messages
+
+## [12.0.0] - 2026-06-10
+### Changed
+- BREAKING CHANGE: [JavaScript] Switch to ESM ([#185](https://github.com/cucumber/gherkin-utils/pull/185))
 
 ## [11.0.0] - 2026-01-25
 ### Added
@@ -159,7 +173,10 @@ Run `npx @cucumber/gherkin-utils --help` for details about usage.
 ### Added
 - First release
 
-[Unreleased]: https://github.com/cucumber/gherkin-utils/compare/v11.0.0...HEAD
+[Unreleased]: https://github.com/cucumber/gherkin-utils/compare/v12.0.2...HEAD
+[12.0.2]: https://github.com/cucumber/gherkin-utils/compare/v12.0.1...v12.0.2
+[12.0.1]: https://github.com/cucumber/gherkin-utils/compare/v12.0.0...v12.0.1
+[12.0.0]: https://github.com/cucumber/gherkin-utils/compare/v11.0.0...v12.0.0
 [11.0.0]: https://github.com/cucumber/gherkin-utils/compare/v10.0.0...v11.0.0
 [10.0.0]: https://github.com/cucumber/gherkin-utils/compare/v9.2.0...v10.0.0
 [9.2.0]: https://github.com/cucumber/gherkin-utils/compare/v9.1.0...v9.2.0

@@ -2,13 +2,16 @@ import assert from 'node:assert'
 import fs from 'node:fs'
 import path from 'node:path'
 import { GherkinClassicTokenMatcher, GherkinInMarkdownTokenMatcher } from '@cucumber/gherkin'
-import type * as messages from '@cucumber/messages'
+import type { GherkinDocument } from '@cucumber/messages'
 import fg from 'fast-glob'
 
-import pretty, { escapeCell } from '../src/pretty'
-import parse from './parse'
+import pretty, { escapeCell } from '../src/pretty.js'
+import parse from './parse.js'
 
-const featuresPath = path.resolve(__dirname, '../node_modules/@cucumber/compatibility-kit/features')
+const featuresPath = path.resolve(
+  import.meta.dirname,
+  '../node_modules/@cucumber/compatibility-kit/features'
+)
 
 describe('pretty', () => {
   it('renders an empty file', () => {
@@ -262,7 +265,7 @@ Feature: hello
 
   const featureFiles = fg.sync(`${featuresPath}/**/*.feature`)
   for (const featureFile of featureFiles) {
-    const relativePath = path.relative(__dirname, featureFile)
+    const relativePath = path.relative(import.meta.dirname, featureFile)
     it(`renders ${relativePath}`, () => {
       const gherkinSource = fs.readFileSync(featureFile, 'utf-8')
       const gherkinDocument = parse(gherkinSource, new GherkinClassicTokenMatcher())
@@ -309,10 +312,7 @@ function checkGherkinToAstToMarkdownToAstToGherkin(gherkinSource: string) {
   assert.strictEqual(newGherkinSource, gherkinSource)
 }
 
-function checkGherkinToAstToGherkin(
-  gherkinSource: string,
-  language = 'en'
-): messages.GherkinDocument {
+function checkGherkinToAstToGherkin(gherkinSource: string, language = 'en'): GherkinDocument {
   const gherkinDocument = parse(gherkinSource, new GherkinClassicTokenMatcher(language))
   const newGherkinSource = pretty(gherkinDocument, 'gherkin')
   // console.log(`<Gherkin>${newGherkinSource}</Gherkin>`)
@@ -320,7 +320,7 @@ function checkGherkinToAstToGherkin(
   return gherkinDocument
 }
 
-function neutralize(gherkinDocument: messages.GherkinDocument): messages.GherkinDocument {
+function neutralize(gherkinDocument: GherkinDocument): GherkinDocument {
   const json = JSON.stringify(
     gherkinDocument,
     (key, value) => {
