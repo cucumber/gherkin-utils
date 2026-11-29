@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 - [Java] Rework and extract Gherkin pretty formatter to [`gherkin-pretty`](https://github.com/cucumber/gherkin-formatter/) ([#215](https://github.com/cucumber/gherkin-utils/pull/215)) 
 
+### Fixed
+- [JavaScript] Left-align non-number columns starting with number ([#179](https://github.com/cucumber/gherkin-utils/pull/179))
+
 ## [12.0.2] - 2026-08-05
 ### Fixed
 - [Java] Use version range for `org.jspecify:jspecify`
