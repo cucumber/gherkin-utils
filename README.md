@@ -19,9 +19,8 @@
 ## Gherkin Document Walker
 
 The elements of a [Cucumber Messages](https://github.com/cucumber/messages) 
-`GherkinDocument`. Gherkin documents can be walked using the 
-`GherkinDocumentWalker`. For an example see the
-[Gherkin Formatter](https://github.com/cucumber/gherkin-formatter).
+`GherkinDocument` can be walked using the `GherkinDocumentWalker`. For an
+example see the [Gherkin Formatter](https://github.com/cucumber/gherkin-formatter).
 
 The walker uses an event based model. The matching `start*` and `handle*`,
 and `finish*` methods of the handler are called as the walker traverses the
