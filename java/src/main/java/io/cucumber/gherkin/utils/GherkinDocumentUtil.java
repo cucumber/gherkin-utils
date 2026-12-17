@@ -40,7 +40,7 @@ final class GherkinDocumentUtil {
             }
             currentLine = candidate;
         }
-        blocks.add(elements.subList(currentBlockStartIndex, elements.size()));
+        blocks.add(elements.subList(currentBlockStartIndex, size));
         return blocks;
     }
 

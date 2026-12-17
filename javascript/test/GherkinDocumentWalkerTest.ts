@@ -1,505 +1,301 @@
-import assert from 'node:assert'
+import fs from 'node:fs'
+import path from 'node:path'
 
-import GherkinDocumentWalker, { rejectAllFilters } from '../src/GherkinDocumentWalker.js'
-import pretty from '../src/pretty.js'
+import { expect } from 'chai'
+import { globbySync } from 'globby'
+import { GherkinDocumentWalker, type Handler } from '../src/GherkinDocumentWalker.js'
+
 import parse from './parse.js'
 
-describe('GherkinDocumentWalker', () => {
-  let walker: GherkinDocumentWalker
+function _normalizeEol(value: string) {
+  return value.replaceAll(/\r\n/g, '\n')
+}
 
-  beforeEach(() => {
-    walker = new GherkinDocumentWalker()
-  })
+class Context {
+  private readonly consumer: (line: string) => void
+  private depth: int = 0
 
-  function assertCopy(copy: any, source: any) {
-    assert.deepEqual(copy, source)
-    assert.notEqual(copy, source)
+  constructor(consumer: (line: string) => void) {
+    this.consumer = consumer
   }
 
-  it('returns a deep copy', () => {
-    const gherkinDocument = parse(`@featureTag
-Feature: hello
-  This feature has a description
+  log() {
+    const caller = this.caller()
+    if (caller.startsWith('finish')) {
+      this.depth--
+    }
+    this.consumer(' '.repeat(this.depth) + caller)
+    if (caller.startsWith('start')) {
+      this.depth++
+    }
+  }
 
-  Background: Base Background
-    This is a described background
-    Given a passed step
+  caller() {
+    try {
+      throw new Error()
+    } catch (e) {
+      const stackLines = e.stack.split('\n')
+      const callerLine = stackLines[3].trim()
+      return callerLine.split(' ')[1].split('.')[1]
+    }
+  }
+}
 
-  @scenarioTag
-  Scenario: salut
-    Yes, there is a description here too
+class LoggingHandler implements Handler<Context, (line: string) => void> {
+  createContext(output: (line: string) => void): Context {
+    return new Context(output)
+  }
 
-  @ruleTag
-  Rule: roule
-    Can we describe a Rule ?
+  finishBackground(context: Context, _background: Background) {
+    context.log()
+  }
 
-    Background: poupidou
-    Scenario: pouet
-`)
-    const newGherkinDocument = walker.walkGherkinDocument(gherkinDocument)
+  finishComments(context: Context, _comments: Comment[]) {
+    context.log()
+  }
 
-    assertCopy(newGherkinDocument, gherkinDocument)
-    assertCopy(newGherkinDocument.feature, gherkinDocument.feature)
-    assertCopy(
-      newGherkinDocument.feature.children[0].background,
-      gherkinDocument.feature.children[0].background
-    )
-    assertCopy(
-      newGherkinDocument.feature.children[1].scenario,
-      gherkinDocument.feature.children[1].scenario
-    )
-    assertCopy(
-      newGherkinDocument.feature.children[2].rule,
-      gherkinDocument.feature.children[2].rule
-    )
-    assertCopy(
-      newGherkinDocument.feature.children[2].rule.children[1],
-      gherkinDocument.feature.children[2].rule.children[1]
-    )
-    assertCopy(
-      newGherkinDocument.feature.children[0].background.steps,
-      gherkinDocument.feature.children[0].background.steps
+  finishDataTable(context: Context, _dataTable: DataTable) {
+    context.log()
+  }
+
+  finishDataTableRow(context: Context, _tableRow: TableRow) {
+    context.log()
+  }
+
+  finishDescription(context: Context, _description: string) {
+    context.log()
+  }
+
+  finishDetachedComment(context: Context, _comments: Comment[]) {
+    context.log()
+  }
+
+  finishDocString(context: Context, _docString: DocString) {
+    context.log()
+  }
+
+  finishExamples(context: Context, _examples: Examples) {
+    context.log()
+  }
+
+  finishExamplesTableRow(context: Context, _tableRow: TableRow) {
+    context.log()
+  }
+
+  finishFeature(context: Context, _feature: Feature) {
+    context.log()
+  }
+
+  finishGherkinDocument(context: Context, _gherkinDocument: GherkinDocument) {
+    context.log()
+  }
+
+  finishLanguage(context: Context, _language: string) {
+    context.log()
+  }
+
+  finishRule(context: Context, _rule: Rule) {
+    context.log()
+  }
+
+  finishScenario(context: Context, _scenario: Scenario) {
+    context.log()
+  }
+
+  finishStep(context: Context, _step: Step) {
+    context.log()
+  }
+
+  finishTags(context: Context, _tags: Tag[]) {
+    context.log()
+  }
+
+  handleBackground(context: Context, _background: Background) {
+    context.log()
+  }
+
+  handleComments(context: Context, _comments: Comment[]) {
+    context.log()
+  }
+
+  handleDataTable(context: Context, _dataTable: DataTable) {
+    context.log()
+  }
+
+  handleDataTableRow(context: Context, _tableRow: TableRow) {
+    context.log()
+  }
+
+  handleDescription(context: Context, _description: string) {
+    context.log()
+  }
+
+  handleDetachedComments(context: Context, _comments: Comment[]) {
+    context.log()
+  }
+
+  handleDocString(context: Context, _docString: DocString) {
+    context.log()
+  }
+
+  handleExamples(context: Context, _examples: Examples) {
+    context.log()
+  }
+
+  handleExamplesTableRow(context: Context, _tableRow: TableRow) {
+    context.log()
+  }
+
+  handleFeature(context: Context, _feature: Feature) {
+    context.log()
+  }
+
+  handleGherkinDocument(context: Context, _gherkinDocument: GherkinDocument) {
+    context.log()
+  }
+
+  handleLanguage(context: Context, _language: string) {
+    context.log()
+  }
+
+  handleRule(context: Context, _rule: Rule) {
+    context.log()
+  }
+
+  handleScenario(context: Context, _scenario: Scenario) {
+    context.log()
+  }
+
+  handleStep(context: Context, _step: Step) {
+    context.log()
+  }
+
+  handleTags(context: Context, _tags: Tag[]) {
+    context.log()
+  }
+
+  startBackground(context: Context, _background: Background) {
+    context.log()
+  }
+
+  startComments(context: Context, _comments: Comment[]) {
+    context.log()
+  }
+
+  startDataTable(context: Context, _dataTable: DataTable) {
+    context.log()
+  }
+
+  startDataTableRow(context: Context, _tableRow: TableRow) {
+    context.log()
+  }
+
+  startDescription(context: Context, _description: string) {
+    context.log()
+  }
+
+  startDetachedComments(context: Context, _comments: Comment[]) {
+    context.log()
+  }
+
+  startDocString(context: Context, _docString: DocString) {
+    context.log()
+  }
+
+  startExamples(context: Context, _examples: Examples) {
+    context.log()
+  }
+
+  startExamplesTableRow(context: Context, _tableRow: TableRow) {
+    context.log()
+  }
+
+  startFeature(context: Context, _feature: Feature) {
+    context.log()
+  }
+
+  startGherkinDocument(context: Context, _gherkinDocument: GherkinDocument) {
+    context.log()
+  }
+
+  startLanguage(context: Context, _language: string) {
+    context.log()
+  }
+
+  startRule(context: Context, _rule: Rule) {
+    context.log()
+  }
+
+  startScenario(context: Context, _scenario: Scenario) {
+    context.log()
+  }
+
+  startStep(context: Context, _step: Step) {
+    context.log()
+  }
+
+  startTags(context: Context, _tags: Tag[]) {
+    context.log()
+  }
+}
+
+describe('GherkinDocumentWalker', () => {
+  function testcases(
+    actualPath: string[],
+    expectedPath: string[]
+  ): ReadonlyArray<{ name: string; actualPath: string; expectedPath: string }> {
+    const featureFiles = globbySync(`*.feature`, {
+      cwd: path.join(import.meta.dirname, actualPath),
+      absolute: true,
+    })
+
+    return featureFiles.map((actualPath) => {
+      const basename = path.basename(actualPath)
+      const [name] = basename.split('.')
+      return {
+        name,
+        actualPath,
+        expectedPath: path.join(import.meta.dirname, expectedPath, `${basename}.log`),
+      }
+    })
+  }
+
+  function format(featureFile: string): string[] {
+    const featureFileContents = fs.readFileSync(featureFile, {
+      encoding: 'utf-8',
+    })
+
+    const document = parse(featureFileContents)
+    const loggingHandler = new LoggingHandler()
+
+    const walker = new GherkinDocumentWalker(loggingHandler)
+    const lines: string[] = []
+    walker.walkGherkinDocument(document, (line) => lines.push(line))
+    return lines
+  }
+
+  function test(testCase: { name: string; actualPath: string; expectedPath: string }) {
+    const formatted = format(testCase.actualPath)
+    const expectedOutput = fs.readFileSync(testCase.expectedPath, {
+      encoding: 'utf-8',
+    })
+    expect(formatted).to.eq(expectedOutput.split(/\r?\n/))
+  }
+
+  describe('GherkinUtils', () => {
+    testcases('../../testdata/gherkin-utils/src', '../../testdata/gherkin-utils/expected').forEach(
+      (testCase) => {
+        it(testCase.name, () => test(testCase))
+      }
     )
   })
 
-  context('filtering objects', () => {
-    it('filters one scenario', () => {
-      const gherkinDocument = parse(`Feature: Solar System
-
-  Scenario: Saturn
-    Given is the sixth planet from the Sun
-
-  Scenario: Earth
-    Given is a planet with liquid water
-`)
-
-      const walker = new GherkinDocumentWalker({
-        ...rejectAllFilters,
-        ...{ acceptScenario: (scenario) => scenario.name === 'Earth' },
-      })
-      const newGherkinDocument = walker.walkGherkinDocument(gherkinDocument)
-      const newSource = pretty(newGherkinDocument, 'gherkin')
-      const expectedNewSource = `Feature: Solar System
-
-  Scenario: Earth
-    Given is a planet with liquid water
-`
-      assert.strictEqual(newSource, expectedNewSource)
-    })
-
-    it('keeps scenario with search hit in step', () => {
-      const gherkinDocument = parse(`Feature: Solar System
-
-  Scenario: Saturn
-    Given is the sixth planet from the Sun
-
-  Scenario: Earth
-    Given is a planet with liquid water
-`)
-
-      const walker = new GherkinDocumentWalker({
-        ...rejectAllFilters,
-        ...{ acceptStep: (step) => step.text.includes('liquid') },
-      })
-      const newGherkinDocument = walker.walkGherkinDocument(gherkinDocument)
-      const newSource = pretty(newGherkinDocument, 'gherkin')
-      const expectedNewSource = `Feature: Solar System
-
-  Scenario: Earth
-    Given is a planet with liquid water
-`
-      assert.strictEqual(newSource, expectedNewSource)
-    })
-
-    it('does not leave null object as a feature child', () => {
-      const gherkinDocument = parse(`Feature: Solar System
-
-  Scenario: Saturn
-    Given is the sixth planet from the Sun
-
-  Scenario: Earth
-    Given is a planet with liquid water
-`)
-
-      const walker = new GherkinDocumentWalker({
-        ...rejectAllFilters,
-        ...{ acceptScenario: (scenario) => scenario.name === 'Earth' },
-      })
-      const newGherkinDocument = walker.walkGherkinDocument(gherkinDocument)
-      assert.deepStrictEqual(
-        newGherkinDocument.feature.children.filter((child) => child === null),
-        []
-      )
-    })
-
-    it('keeps a hit scenario even when no steps match', () => {
-      const gherkinDocument = parse(`Feature: Solar System
-
-  Scenario: Saturn
-    Given is the sixth planet from the Sun
-
-  Scenario: Earth
-    Given is a planet with liquid water
-`)
-
-      const walker = new GherkinDocumentWalker({
-        ...rejectAllFilters,
-        ...{ acceptScenario: (scenario) => scenario.name === 'Saturn' },
-      })
-      const newGherkinDocument = walker.walkGherkinDocument(gherkinDocument)
-      const newSource = pretty(newGherkinDocument, 'gherkin')
-      const expectedNewSource = `Feature: Solar System
-
-  Scenario: Saturn
-    Given is the sixth planet from the Sun
-`
-      assert.strictEqual(newSource, expectedNewSource)
-    })
-
-    it('keeps a hit background', () => {
-      const gherkinDocument = parse(`Feature: Solar System
-
-  Background: Space
-    Given space is real
-
-  Rule: Galaxy
-    Background: Milky Way
-      Given it contains our system
-
-  Rule: Black Hole
-    Background: TON 618
-      Given it exists
-`)
-
-      const walker = new GherkinDocumentWalker({
-        ...rejectAllFilters,
-        ...{
-          acceptBackground: (background) => background.name === 'Milky Way',
-        },
-      })
-      const newGherkinDocument = walker.walkGherkinDocument(gherkinDocument)
-      const newSource = pretty(newGherkinDocument, 'gherkin')
-      const expectedNewSource = `Feature: Solar System
-
-  Background: Space
-    Given space is real
-
-  Rule: Galaxy
-
-    Background: Milky Way
-      Given it contains our system
-`
-      assert.strictEqual(newSource, expectedNewSource)
-    })
-
-    it('keeps a hit in background step', () => {
-      const gherkinDocument = parse(`Feature: Solar System
-
-  Background: Space
-    Given space is real
-
-  Rule: Galaxy
-    Background: Milky Way
-      Given it contains our system
-
-  Rule: Black Hole
-    Background: TON 618
-      Given it exists
-`)
-
-      const walker = new GherkinDocumentWalker({
-        ...rejectAllFilters,
-        ...{ acceptStep: (step) => step.text.includes('space') },
-      })
-      const newGherkinDocument = walker.walkGherkinDocument(gherkinDocument)
-      const newSource = pretty(newGherkinDocument, 'gherkin')
-      const expectedNewSource = `Feature: Solar System
-
-  Background: Space
-    Given space is real
-
-  Rule: Galaxy
-
-    Background: Milky Way
-      Given it contains our system
-
-  Rule: Black Hole
-
-    Background: TON 618
-      Given it exists
-`
-      assert.strictEqual(newSource, expectedNewSource)
-    })
-
-    it('keeps scenario in rule', () => {
-      const gherkinDocument = parse(`Feature: Solar System
-
-  Rule: Galaxy
-
-    Background: TON 618
-      Given it's a black hole
-
-    Scenario: Milky Way
-      Given it contains our system
-
-    Scenario: Andromeda
-      Given it exists
-`)
-
-      const walker = new GherkinDocumentWalker({
-        ...rejectAllFilters,
-        ...{ acceptScenario: (scenario) => scenario.name === 'Andromeda' },
-      })
-      const newGherkinDocument = walker.walkGherkinDocument(gherkinDocument)
-      const newSource = pretty(newGherkinDocument, 'gherkin')
-      const expectedNewSource = `Feature: Solar System
-
-  Rule: Galaxy
-
-    Background: TON 618
-      Given it's a black hole
-
-    Scenario: Andromeda
-      Given it exists
-`
-      assert.strictEqual(newSource, expectedNewSource)
-    })
-
-    it('keeps scenario and background in rule', () => {
-      const gherkinDocument = parse(`Feature: Solar System
-
-  Rule: Galaxy
-
-    Background: TON 618
-      Given it's a black hole
-
-    Scenario: Milky Way
-      Given it contains our system
-
-    Scenario: Andromeda
-      Given it exists
-`)
-
-      const walker = new GherkinDocumentWalker({
-        ...rejectAllFilters,
-        ...{ acceptRule: (rule) => rule.name === 'Galaxy' },
-      })
-      const newGherkinDocument = walker.walkGherkinDocument(gherkinDocument)
-      const newSource = pretty(newGherkinDocument, 'gherkin')
-      const expectedNewSource = `Feature: Solar System
-
-  Rule: Galaxy
-
-    Background: TON 618
-      Given it's a black hole
-
-    Scenario: Milky Way
-      Given it contains our system
-
-    Scenario: Andromeda
-      Given it exists
-`
-      assert.strictEqual(newSource, expectedNewSource)
-    })
-
-    it('only keeps rule and its content', () => {
-      const gherkinDocument = parse(`Feature: Solar System
-
-  Scenario: Milky Way
-    Given it contains our system
-
-  Rule: Galaxy
-
-    Scenario: Andromeda
-      Given it exists
-`)
-
-      const walker = new GherkinDocumentWalker({
-        ...rejectAllFilters,
-        ...{ acceptRule: () => true },
-      })
-      const newGherkinDocument = walker.walkGherkinDocument(gherkinDocument)
-      const newSource = pretty(newGherkinDocument, 'gherkin')
-      const expectedNewSource = `Feature: Solar System
-
-  Rule: Galaxy
-
-    Scenario: Andromeda
-      Given it exists
-`
-      assert.strictEqual(newSource, expectedNewSource)
-    })
-
-    it('return a feature and keep scenario', () => {
-      const gherkinDocument = parse(`Feature: Solar System
-
-  Scenario: Saturn
-    Given is the sixth planet from the Sun
-
-  Scenario: Earth
-    Given is a planet with liquid water
-`)
-
-      const walker = new GherkinDocumentWalker({
-        ...rejectAllFilters,
-        acceptFeature: (feature) => feature.name === 'Solar System',
-      })
-      const newGherkinDocument = walker.walkGherkinDocument(gherkinDocument)
-      const newSource = pretty(newGherkinDocument, 'gherkin')
-      const expectedNewSource = `Feature: Solar System
-
-  Scenario: Saturn
-    Given is the sixth planet from the Sun
-
-  Scenario: Earth
-    Given is a planet with liquid water
-`
-      assert.deepStrictEqual(newSource, expectedNewSource)
-    })
-
-    it('returns null when no hit found', () => {
-      const gherkinDocument = parse(`Feature: Solar System
-
-  Scenario: Saturn
-    Given is the sixth planet from the Sun
-
-  Scenario: Earth
-    Given is a planet with liquid water
-`)
-
-      const walker = new GherkinDocumentWalker(rejectAllFilters)
-      const newGherkinDocument = walker.walkGherkinDocument(gherkinDocument)
-      assert.deepEqual(newGherkinDocument, null)
-    })
-  })
-
-  context('handling objects', () => {
-    describe('handleStep', () => {
-      it('is called for each steps', () => {
-        const gherkinDocument = parse(`Feature: Solar System
-
-        Scenario: Earth
-          Given it is a planet
-`)
-
-        const stepText: string[] = []
-        const astWalker = new GherkinDocumentWalker(
-          {},
-          {
-            handleStep: (step) => stepText.push(step.text),
-          }
-        )
-        astWalker.walkGherkinDocument(gherkinDocument)
-
-        assert.deepEqual(stepText, ['it is a planet'])
-      })
-    })
-
-    describe('handleScenario', () => {
-      it('is called for each scenarios', () => {
-        const gherkinDocument = parse(`Feature: Solar System
-
-        Scenario: Earth
-          Given it is a planet
-
-        Scenario: Saturn
-          Given it's not a liquid planet
-`)
-
-        const scenarioName: string[] = []
-        const astWalker = new GherkinDocumentWalker(
-          {},
-          {
-            handleScenario: (scenario) => scenarioName.push(scenario.name),
-          }
-        )
-        astWalker.walkGherkinDocument(gherkinDocument)
-
-        assert.deepEqual(scenarioName, ['Earth', 'Saturn'])
-      })
-    })
-
-    describe('handleBackground', () => {
-      it('is called for each backgrounds', () => {
-        const gherkinDocument = parse(`Feature: Solar System
-
-        Background: Milky Way
-          Scenario: Earth
-            Given it is our galaxy
-`)
-
-        const backgroundName: string[] = []
-        const astWalker = new GherkinDocumentWalker(
-          {},
-          {
-            handleBackground: (background) => backgroundName.push(background.name),
-          }
-        )
-        astWalker.walkGherkinDocument(gherkinDocument)
-
-        assert.deepEqual(backgroundName, ['Milky Way'])
-      })
-    })
-
-    describe('handleRule', () => {
-      it('is called for each rules', () => {
-        const gherkinDocument = parse(`Feature: Solar System
-
-        Rule: On a planet
-          Scenario: There is life
-            Given there is water
-
-        Rule: On an exoplanet
-          Scenario: There is extraterrestrial life
-            Given there is a non-humanoid form of life
-`)
-
-        const ruleName: string[] = []
-        const astWalker = new GherkinDocumentWalker(
-          {},
-          {
-            handleRule: (rule) => ruleName.push(rule.name),
-          }
-        )
-        astWalker.walkGherkinDocument(gherkinDocument)
-
-        assert.deepEqual(ruleName, ['On a planet', 'On an exoplanet'])
-      })
-    })
-
-    describe('handleFeature', () => {
-      it('is called for each features', () => {
-        const gherkinDocument = parse(`Feature: Solar System
-
-        Rule: On a planet
-          Scenario: There is life
-            Given there is water
-
-        Rule: On an exoplanet
-          Scenario: There is extraterrestrial life
-            Given there is a non-humanoid form of life
-`)
-
-        const featureName: string[] = []
-        const astWalker = new GherkinDocumentWalker(
-          {},
-          {
-            handleFeature: (feature) => featureName.push(feature.name),
-          }
-        )
-        astWalker.walkGherkinDocument(gherkinDocument)
-
-        assert.deepEqual(featureName, ['Solar System'])
-      })
-    })
-  })
-
-  describe('regression tests', () => {
-    it('does not fail with empty/commented documents', () => {
-      const gherkinDocument = parse('# Feature: Solar System')
-      const astWalker = new GherkinDocumentWalker()
-
-      astWalker.walkGherkinDocument(gherkinDocument)
+  describe('CompatibilityKit', () => {
+    testcases(
+      '../../testdata/compatibility-kit/src',
+      '../../testdata/compatibility-kit/expected'
+    ).forEach((testCase) => {
+      it(testCase.name, () => test(testCase))
     })
   })
 })

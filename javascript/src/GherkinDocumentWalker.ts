@@ -1,338 +1,159 @@
 // This file is DEPRECATED - use ./walkGherkinDocument instead
 import type {
   Background,
+  Comment,
   Feature,
-  FeatureChild,
   GherkinDocument,
+  Location,
   Rule,
-  RuleChild,
   Scenario,
   Step,
   Tag,
 } from '@cucumber/messages'
+import { groupByBlock } from './GherkinDocumentUtil.js'
 
-export interface IFilters {
-  acceptScenario?: (scenario: Scenario) => boolean
-  acceptStep?: (step: Step) => boolean
-  acceptBackground?: (background: Background) => boolean
-  acceptRule?: (rule: Rule) => boolean
-  acceptFeature?: (feature: Feature) => boolean
+class CommentBlock {
+  start: Location
+  finish: Location
+  comments: Comment[]
+
+  static groupByCommentBlock(comments: Comment[]): CommentBlock[] {
+    const blocks = groupByBlock(comments, (comment: Comment) => comment.location)
+    return blocks.map((block) => {
+      const start = block[0].location
+      const end = block[block.length - 1].location
+      return { start, end, block }
+    })
+  }
 }
 
-export interface IHandlers {
-  handleStep?: (step: Step) => void
-  handleScenario?: (scenario: Scenario) => void
-  handleBackground?: (background: Background) => void
-  handleRule?: (rule: Rule) => void
-  handleFeature?: (feature: Feature) => void
+export class GherkinDocumentWalker<Context, Output> {
+  private readonly handler: Handler<Context, Output>
+
+  constructor(handler: Handler<Context, Output>) {
+    this.handler = handler
+  }
+
+  public walkGherkinDocument(gherkinDocument: GherkinDocument, consumer: Consumer) {
+    const context = this.handler.createContext(consumer)
+    const remainingComments = CommentBlock.groupByCommentBlock(gherkinDocument.comments)
+    this.handler.startGherkinDocument(context, gherkinDocument)
+    this.handler.handleGherkinDocument(context, gherkinDocument)
+    if (gherkinDocument.feature) {
+      this.walkFeature(context, gherkinDocument.feature, remainingComments)
+    }
+    for (const comment of remainingComments) {
+      this.walkDetachedComment(context, comment)
+    }
+    this.handler.finishGherkinDocument(context, gherkinDocument)
+  }
+
+  private walkFeature(_context: Context, _feature: Feature, _remainingComments: CommentBlock[]) {}
+
+  private walkDetachedComment(context: Context, block: CommentBlock) {
+    const comments = block.comments
+    this.handler.startDetachedComments(context, comments)
+    this.handler.handleDetachedComments(context, comments)
+    this.handler.finishDetachedComment(context, comments)
+  }
 }
 
-const defaultFilters: IFilters = {
-  acceptScenario: () => true,
-  acceptStep: () => true,
-  acceptBackground: () => true,
-  acceptRule: () => true,
-  acceptFeature: () => true,
-}
+export interface Handler<Context, Output> {
+  createContext(output: Output): Context
 
-export const rejectAllFilters: IFilters = {
-  acceptScenario: () => false,
-  acceptStep: () => false,
-  acceptBackground: () => false,
-  acceptRule: () => false,
-  acceptFeature: () => false,
-}
+  startGherkinDocument(context: Context, gherkinDocument: GherkinDocument)
 
-const defaultHandlers: IHandlers = {
-  handleStep: () => null,
-  handleScenario: () => null,
-  handleBackground: () => null,
-  handleRule: () => null,
-  handleFeature: () => null,
-}
+  finishGherkinDocument(context: Context, gherkinDocument: GherkinDocument)
 
-export default class GherkinDocumentWalker {
-  private readonly filters: IFilters
-  private readonly handlers: IHandlers
+  handleGherkinDocument(context: Context, gherkinDocument: GherkinDocument)
 
-  constructor(filters?: IFilters, handlers?: IHandlers) {
-    this.filters = { ...defaultFilters, ...filters }
-    this.handlers = { ...defaultHandlers, ...handlers }
-  }
+  startFeature(context: Context, feature: Feature)
 
-  public walkGherkinDocument(gherkinDocument: GherkinDocument): GherkinDocument | null {
-    if (!gherkinDocument.feature) {
-      return null
-    }
+  handleFeature(context: Context, feature: Feature)
 
-    const feature = this.walkFeature(gherkinDocument.feature)
+  finishFeature(context: Context, feature: Feature)
 
-    if (!feature) {
-      return null
-    }
+  startLanguage(context: Context, language: string)
 
-    return {
-      feature,
-      comments: gherkinDocument.comments,
-      uri: gherkinDocument.uri,
-    }
-  }
+  handleLanguage(context: Context, language: string)
 
-  protected walkFeature(feature: Feature): Feature {
-    const keptChildren = this.walkFeatureChildren(feature.children)
+  finishLanguage(context: Context, language: string)
 
-    this.handlers.handleFeature(feature)
+  startDescription(context: Context, description: string)
 
-    const backgroundKept = keptChildren.find((child) => child.background)
+  handleDescription(context: Context, description: string)
 
-    if (this.filters.acceptFeature(feature) || backgroundKept) {
-      return this.copyFeature(
-        feature,
-        feature.children.map((child) => {
-          if (child.background) {
-            return {
-              background: this.copyBackground(child.background),
-            }
-          }
-          if (child.scenario) {
-            return {
-              scenario: this.copyScenario(child.scenario),
-            }
-          }
-          if (child.rule) {
-            return {
-              rule: this.copyRule(child.rule, child.rule.children),
-            }
-          }
-          return child
-        })
-      )
-    }
+  finishDescription(context: Context, description: string)
 
-    if (keptChildren.find((child) => child !== null)) {
-      return this.copyFeature(feature, keptChildren)
-    }
-  }
+  startRule(context: Context, rule: Rule)
 
-  private copyFeature(feature: Feature, children: FeatureChild[]): Feature {
-    return {
-      children: this.filterFeatureChildren(feature, children),
-      location: feature.location,
-      language: feature.language,
-      keyword: feature.keyword,
-      name: feature.name,
-      description: feature.description,
-      tags: this.copyTags(feature.tags),
-    }
-  }
+  handleRule(context: Context, rule: Rule)
 
-  private copyTags(tags: readonly Tag[]): Tag[] {
-    return tags.map((tag) => ({
-      name: tag.name,
-      id: tag.id,
-      location: tag.location,
-    }))
-  }
+  finishRule(context: Context, rule: Rule)
 
-  private filterFeatureChildren(feature: Feature, children: FeatureChild[]): FeatureChild[] {
-    const copyChildren: FeatureChild[] = []
+  startBackground(context: Context, background: Background)
 
-    const scenariosKeptById = new Map(
-      children.filter((child) => child.scenario).map((child) => [child.scenario.id, child])
-    )
+  handleBackground(context: Context, background: Background)
 
-    const ruleKeptById = new Map(
-      children.filter((child) => child.rule).map((child) => [child.rule.id, child])
-    )
+  finishBackground(context: Context, background: Background)
 
-    for (const child of feature.children) {
-      if (child.background) {
-        copyChildren.push({
-          background: this.copyBackground(child.background),
-        })
-      }
+  startScenario(context: Context, scenario: Scenario)
 
-      if (child.scenario) {
-        const scenarioCopy = scenariosKeptById.get(child.scenario.id)
-        if (scenarioCopy) {
-          copyChildren.push(scenarioCopy)
-        }
-      }
+  handleScenario(context: Context, scenario: Scenario)
 
-      if (child.rule) {
-        const ruleCopy = ruleKeptById.get(child.rule.id)
-        if (ruleCopy) {
-          copyChildren.push(ruleCopy)
-        }
-      }
-    }
-    return copyChildren
-  }
+  finishScenario(context: Context, scenario: Scenario)
 
-  private walkFeatureChildren(children: readonly FeatureChild[]): FeatureChild[] {
-    const childrenCopy: FeatureChild[] = []
+  startStep(context: Context, step: Step)
 
-    for (const child of children) {
-      let backgroundCopy: Background = null
-      let scenarioCopy: Scenario = null
-      let ruleCopy: Rule = null
+  handleStep(context: Context, step: Step)
 
-      if (child.background) {
-        backgroundCopy = this.walkBackground(child.background)
-      }
-      if (child.scenario) {
-        scenarioCopy = this.walkScenario(child.scenario)
-      }
-      if (child.rule) {
-        ruleCopy = this.walkRule(child.rule)
-      }
+  finishStep(context: Context, step: Step)
 
-      if (backgroundCopy || scenarioCopy || ruleCopy) {
-        childrenCopy.push({
-          background: backgroundCopy,
-          scenario: scenarioCopy,
-          rule: ruleCopy,
-        })
-      }
-    }
+  startExamples(context: Context, examples: Examples)
 
-    return childrenCopy
-  }
+  handleExamples(context: Context, examples: Examples)
 
-  protected walkRule(rule: Rule): Rule {
-    const children = this.walkRuleChildren(rule.children)
+  finishExamples(context: Context, examples: Examples)
 
-    this.handlers.handleRule(rule)
+  startExamplesTableRow(context: Context, tableRow: TableRow)
 
-    const backgroundKept = children.find((child) => child?.background)
-    const scenariosKept = children.filter((child) => child?.scenario)
+  handleExamplesTableRow(context: Context, tableRow: TableRow)
 
-    if (this.filters.acceptRule(rule) || backgroundKept) {
-      return this.copyRule(rule, rule.children)
-    }
-    if (scenariosKept.length > 0) {
-      return this.copyRule(rule, scenariosKept)
-    }
-  }
+  finishExamplesTableRow(context: Context, tableRow: TableRow)
 
-  private copyRule(rule: Rule, children: readonly RuleChild[]): Rule {
-    return {
-      id: rule.id,
-      name: rule.name,
-      description: rule.description,
-      location: rule.location,
-      keyword: rule.keyword,
-      children: this.filterRuleChildren(rule.children, children),
-      tags: this.copyTags(rule.tags),
-    }
-  }
+  startDataTable(context: Context, dataTable: DataTable)
 
-  private filterRuleChildren(
-    children: readonly RuleChild[],
-    childrenKept: readonly RuleChild[]
-  ): RuleChild[] {
-    const childrenCopy: RuleChild[] = []
-    const scenariosKeptIds = childrenKept
-      .filter((child) => child.scenario)
-      .map((child) => child.scenario.id)
+  handleDataTable(context: Context, dataTable: DataTable)
 
-    for (const child of children) {
-      if (child.background) {
-        childrenCopy.push({
-          background: this.copyBackground(child.background),
-        })
-      }
-      if (child.scenario && scenariosKeptIds.includes(child.scenario.id)) {
-        childrenCopy.push({
-          scenario: this.copyScenario(child.scenario),
-        })
-      }
-    }
+  finishDataTable(context: Context, dataTable: DataTable)
 
-    return childrenCopy
-  }
+  startDataTableRow(context: Context, tableRow: TableRow)
 
-  private walkRuleChildren(children: readonly RuleChild[]): RuleChild[] {
-    const childrenCopy: RuleChild[] = []
+  handleDataTableRow(context: Context, tableRow: TableRow)
 
-    for (const child of children) {
-      if (child.background) {
-        childrenCopy.push({
-          background: this.walkBackground(child.background),
-        })
-      }
-      if (child.scenario) {
-        childrenCopy.push({
-          scenario: this.walkScenario(child.scenario),
-        })
-      }
-    }
-    return childrenCopy
-  }
+  finishDataTableRow(context: Context, tableRow: TableRow)
 
-  protected walkBackground(background: Background): Background {
-    const steps = this.walkAllSteps(background.steps)
-    this.handlers.handleBackground(background)
+  startDocString(context: Context, docString: DocString)
 
-    if (this.filters.acceptBackground(background) || steps.find((step) => step !== null)) {
-      return this.copyBackground(background)
-    }
-  }
+  handleDocString(context: Context, docString: DocString)
 
-  private copyBackground(background: Background): Background {
-    return {
-      id: background.id,
-      name: background.name,
-      location: background.location,
-      keyword: background.keyword,
-      steps: background.steps.map((step) => this.copyStep(step)),
-      description: background.description,
-    }
-  }
+  finishDocString(context: Context, docString: DocString)
 
-  protected walkScenario(scenario: Scenario): Scenario {
-    const steps = this.walkAllSteps(scenario.steps)
-    this.handlers.handleScenario(scenario)
+  startTags(context: Context, tags: Tag[])
 
-    if (this.filters.acceptScenario(scenario) || steps.find((step) => step !== null)) {
-      return this.copyScenario(scenario)
-    }
-  }
+  handleTags(context: Context, tags: Tag[])
 
-  private copyScenario(scenario: Scenario): Scenario {
-    return {
-      id: scenario.id,
-      name: scenario.name,
-      description: scenario.description,
-      location: scenario.location,
-      keyword: scenario.keyword,
-      examples: scenario.examples,
-      steps: scenario.steps.map((step) => this.copyStep(step)),
-      tags: this.copyTags(scenario.tags),
-    }
-  }
+  finishTags(context: Context, tags: Tag[])
 
-  protected walkAllSteps(steps: readonly Step[]): Step[] {
-    return steps.map((step) => this.walkStep(step))
-  }
+  startDetachedComments(context: Context, comments: Comment[])
 
-  protected walkStep(step: Step): Step {
-    this.handlers.handleStep(step)
-    if (!this.filters.acceptStep(step)) {
-      return null
-    }
-    return this.copyStep(step)
-  }
+  handleDetachedComments(context: Context, comments: Comment[])
 
-  private copyStep(step: Step): Step {
-    return {
-      id: step.id,
-      keyword: step.keyword,
-      keywordType: step.keywordType,
-      location: step.location,
-      text: step.text,
-      dataTable: step.dataTable,
-      docString: step.docString,
-    }
-  }
+  finishDetachedComment(context: Context, comments: Comment[])
+
+  startComments(context: Context, comments: Comment[])
+
+  handleComments(context: Context, comments: Comment[])
+
+  finishComments(context: Context, comments: Comment[])
 }
