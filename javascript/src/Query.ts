@@ -13,6 +13,9 @@ import type {
 } from '@cucumber/messages'
 import { ArrayMultimap } from '@teppeis/multimaps'
 
+/**
+ * @deprecated use cucumber/query instead.
+ */
 export default class Query {
   private readonly sources: Source[] = []
   private readonly sourceByUri = new Map<string, Source>()
