@@ -207,19 +207,21 @@ public final class GherkinDocumentWalker<Context, Consumer> {
     }
 
     private void walkExamples(Context context, Scenario scenario, List<CommentBlock> remainingComments) {
-        scenario.getExamples().forEach(examples -> {
-            walkDetachedCommentsUpTo(context, remainingComments, GherkinDocumentUtil.startOf(examples));
-            handler.startExamples(context, examples);
-            walkTags(context, examples.getTags(), remainingComments);
-            walkCommentsUpto(context, remainingComments, examples.getLocation());
-            handler.handleExamples(context, examples);
-            walkDescription(context, examples.getDescription());
-            examples.getTableHeader().ifPresent(headerRow -> {
-                walkExampleTableRow(context, headerRow, remainingComments);
-                examples.getTableBody().forEach(bodyRow -> walkExampleTableRow(context, bodyRow, remainingComments));
-            });
-            handler.finishExamples(context, examples);
+        scenario.getExamples().forEach(examples -> walkExamples(context, examples, remainingComments));
+    }
+
+    private void walkExamples(Context context, Examples examples, List<CommentBlock> remainingComments) {
+        walkDetachedCommentsUpTo(context, remainingComments, GherkinDocumentUtil.startOf(examples));
+        handler.startExamples(context, examples);
+        walkTags(context, examples.getTags(), remainingComments);
+        walkCommentsUpto(context, remainingComments, examples.getLocation());
+        handler.handleExamples(context, examples);
+        walkDescription(context, examples.getDescription());
+        examples.getTableHeader().ifPresent(headerRow -> {
+            walkExampleTableRow(context, headerRow, remainingComments);
+            examples.getTableBody().forEach(bodyRow -> walkExampleTableRow(context, bodyRow, remainingComments));
         });
+        handler.finishExamples(context, examples);
     }
 
     private void walkExampleTableRow(Context context, TableRow tableRow, List<CommentBlock> remainingComments) {
