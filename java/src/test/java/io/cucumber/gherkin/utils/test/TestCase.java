@@ -1,7 +1,7 @@
 package io.cucumber.gherkin.utils.test;
 
-import io.cucumber.gherkin.GherkinParser;
-import io.cucumber.messages.types.Envelope;
+import io.cucumber.gherkin.GherkinDocumentParser;
+import io.cucumber.gherkin.ParserException;
 import io.cucumber.messages.types.GherkinDocument;
 
 import java.io.ByteArrayOutputStream;
@@ -16,8 +16,7 @@ import java.util.stream.Stream;
 
 class TestCase {
 
-    private static final GherkinParser parser = GherkinParser.builder()
-            .includePickles(false)
+    private static final GherkinDocumentParser parser = GherkinDocumentParser.builder()
             .build();
 
     private final BiConsumer<GherkinDocument, OutputStream> formatter;
@@ -27,13 +26,6 @@ class TestCase {
 
 
     TestCase(Path actualPath, Path expectedDirectory, BiConsumer<GherkinDocument, OutputStream> formatter) {
-        this.name = getName(actualPath);
-        this.formatter = formatter;
-        this.actualPath = actualPath;
-        this.expectedPath = expectedDirectory.resolve(getExpectedName(name));
-    }
-
-    TestCase(String testCaseName, Path actualPath, Path expectedDirectory, BiConsumer<GherkinDocument, OutputStream> formatter) {
         this.name = getName(actualPath);
         this.formatter = formatter;
         this.actualPath = actualPath;
@@ -69,7 +61,7 @@ class TestCase {
         formatter.accept(document, out);
     }
 
-    GherkinDocument actual() throws IOException {
+    GherkinDocument actual() throws IOException, ParserException {
         return parseGherkinDocument(actualPath);
     }
 
@@ -86,11 +78,7 @@ class TestCase {
         return name;
     }
 
-    private static GherkinDocument parseGherkinDocument(Path path) throws IOException {
-        return parser.parse(path)
-                .filter(envelope -> envelope.getGherkinDocument().isPresent())
-                .findFirst()
-                .flatMap(Envelope::getGherkinDocument)
-                .orElseThrow();
+    private static GherkinDocument parseGherkinDocument(Path path) throws IOException, ParserException {
+        return parser.parse(path);
     }
 }

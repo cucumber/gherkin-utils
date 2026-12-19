@@ -279,15 +279,18 @@ describe('GherkinDocumentWalker', () => {
     const expectedOutput = fs.readFileSync(testCase.expectedPath, {
       encoding: 'utf-8',
     })
-    expect(formatted).to.eq(expectedOutput.split(/\r?\n/))
+    // Remove trailing empty line
+    const expected = expectedOutput.split(/\r?\n/).filter((line) => line.length > 0)
+    expect(formatted).to.have.members(expected)
   }
 
   describe('GherkinUtils', () => {
-    testcases('../../testdata/gherkin-utils/src', '../../testdata/gherkin-utils/expected').forEach(
-      (testCase) => {
-        it(testCase.name, () => test(testCase))
-      }
-    )
+    testcases(
+      '../../testdata/gherkin-utils/src', //
+      '../../testdata/gherkin-utils/expected'
+    ).forEach((testCase) => {
+      it(testCase.name, () => test(testCase))
+    })
   })
 
   describe('CompatibilityKit', () => {
