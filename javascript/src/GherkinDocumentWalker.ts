@@ -2,6 +2,7 @@ import type {
   Background,
   Comment,
   DataTable,
+  DocString,
   Examples,
   Feature,
   FeatureChild,
@@ -28,7 +29,7 @@ export class GherkinDocumentWalker<Context, Output> {
     this.handler = handler
   }
 
-  public walkGherkinDocument(gherkinDocument: GherkinDocument, consumer: Consumer) {
+  public walkGherkinDocument(gherkinDocument: GherkinDocument, consumer: Output) {
     const context = this.handler.createContext(consumer)
     const remainingComments = groupByCommentBlock(gherkinDocument.comments)
     this.handler.startGherkinDocument(context, gherkinDocument)
@@ -324,99 +325,99 @@ export class GherkinDocumentWalker<Context, Output> {
 export interface Handler<Context, Output> {
   createContext(output: Output): Context
 
-  startGherkinDocument(context: Context, gherkinDocument: GherkinDocument)
+  startGherkinDocument(context: Context, gherkinDocument: GherkinDocument): void
 
-  finishGherkinDocument(context: Context, gherkinDocument: GherkinDocument)
+  finishGherkinDocument(context: Context, gherkinDocument: GherkinDocument): void
 
-  handleGherkinDocument(context: Context, gherkinDocument: GherkinDocument)
+  handleGherkinDocument(context: Context, gherkinDocument: GherkinDocument): void
 
-  startFeature(context: Context, feature: Feature)
+  startFeature(context: Context, feature: Feature): void
 
-  handleFeature(context: Context, feature: Feature)
+  handleFeature(context: Context, feature: Feature): void
 
-  finishFeature(context: Context, feature: Feature)
+  finishFeature(context: Context, feature: Feature): void
 
-  startLanguage(context: Context, language: string)
+  startLanguage(context: Context, language: string): void
 
-  handleLanguage(context: Context, language: string)
+  handleLanguage(context: Context, language: string): void
 
-  finishLanguage(context: Context, language: string)
+  finishLanguage(context: Context, language: string): void
 
-  startDescription(context: Context, description: string)
+  startDescription(context: Context, description: string): void
 
-  handleDescription(context: Context, description: string)
+  handleDescription(context: Context, description: string): void
 
-  finishDescription(context: Context, description: string)
+  finishDescription(context: Context, description: string): void
 
-  startRule(context: Context, rule: Rule)
+  startRule(context: Context, rule: Rule): void
 
-  handleRule(context: Context, rule: Rule)
+  handleRule(context: Context, rule: Rule): void
 
-  finishRule(context: Context, rule: Rule)
+  finishRule(context: Context, rule: Rule): void
 
-  startBackground(context: Context, background: Background)
+  startBackground(context: Context, background: Background): void
 
-  handleBackground(context: Context, background: Background)
+  handleBackground(context: Context, background: Background): void
 
-  finishBackground(context: Context, background: Background)
+  finishBackground(context: Context, background: Background): void
 
-  startScenario(context: Context, scenario: Scenario)
+  startScenario(context: Context, scenario: Scenario): void
 
-  handleScenario(context: Context, scenario: Scenario)
+  handleScenario(context: Context, scenario: Scenario): void
 
-  finishScenario(context: Context, scenario: Scenario)
+  finishScenario(context: Context, scenario: Scenario): void
 
-  startStep(context: Context, step: Step)
+  startStep(context: Context, step: Step): void
 
-  handleStep(context: Context, step: Step)
+  handleStep(context: Context, step: Step): void
 
-  finishStep(context: Context, step: Step)
+  finishStep(context: Context, step: Step): void
 
-  startExamples(context: Context, examples: Examples)
+  startExamples(context: Context, examples: Examples): void
 
-  handleExamples(context: Context, examples: Examples)
+  handleExamples(context: Context, examples: Examples): void
 
-  finishExamples(context: Context, examples: Examples)
+  finishExamples(context: Context, examples: Examples): void
 
-  startExamplesTableRow(context: Context, tableRow: TableRow)
+  startExamplesTableRow(context: Context, tableRow: TableRow): void
 
-  handleExamplesTableRow(context: Context, tableRow: TableRow)
+  handleExamplesTableRow(context: Context, tableRow: TableRow): void
 
-  finishExamplesTableRow(context: Context, tableRow: TableRow)
+  finishExamplesTableRow(context: Context, tableRow: TableRow): void
 
-  startDataTable(context: Context, dataTable: DataTable)
+  startDataTable(context: Context, dataTable: DataTable): void
 
-  handleDataTable(context: Context, dataTable: DataTable)
+  handleDataTable(context: Context, dataTable: DataTable): void
 
-  finishDataTable(context: Context, dataTable: DataTable)
+  finishDataTable(context: Context, dataTable: DataTable): void
 
-  startDataTableRow(context: Context, tableRow: TableRow)
+  startDataTableRow(context: Context, tableRow: TableRow): void
 
-  handleDataTableRow(context: Context, tableRow: TableRow)
+  handleDataTableRow(context: Context, tableRow: TableRow): void
 
-  finishDataTableRow(context: Context, tableRow: TableRow)
+  finishDataTableRow(context: Context, tableRow: TableRow): void
 
-  startDocString(context: Context, docString: DocString)
+  startDocString(context: Context, docString: DocString): void
 
-  handleDocString(context: Context, docString: DocString)
+  handleDocString(context: Context, docString: DocString): void
 
-  finishDocString(context: Context, docString: DocString)
+  finishDocString(context: Context, docString: DocString): void
 
-  startTags(context: Context, tags: ReadonlyArray<Tag>)
+  startTags(context: Context, tags: ReadonlyArray<Tag>): void
 
-  handleTags(context: Context, tags: ReadOnlyArray<Tag>)
+  handleTags(context: Context, tags: ReadonlyArray<Tag>): void
 
-  finishTags(context: Context, tags: ReadOnlyArray<Tag>)
+  finishTags(context: Context, tags: ReadonlyArray<Tag>): void
 
-  startDetachedComments(context: Context, comments: ReadOnlyArray<Comment>)
+  startDetachedComments(context: Context, comments: ReadonlyArray<Comment>): void
 
-  handleDetachedComments(context: Context, comments: ReadOnlyArray<Comment>)
+  handleDetachedComments(context: Context, comments: ReadonlyArray<Comment>): void
 
-  finishDetachedComment(context: Context, comments: ReadOnlyArray<Comment>)
+  finishDetachedComment(context: Context, comments: ReadonlyArray<Comment>): void
 
-  startComments(context: Context, comments: ReadOnlyArray<Comment>)
+  startComments(context: Context, comments: ReadonlyArray<Comment>): void
 
-  handleComments(context: Context, comments: ReadOnlyArray<Comment>)
+  handleComments(context: Context, comments: ReadonlyArray<Comment>): void
 
-  finishComments(context: Context, comments: ReadOnlyArray<Comment>)
+  finishComments(context: Context, comments: ReadonlyArray<Comment>): void
 }

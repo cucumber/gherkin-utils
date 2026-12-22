@@ -2,12 +2,14 @@ import type {
   Background,
   Comment,
   DataTable,
+  DocString,
   Examples,
   Feature,
   Location,
   Rule,
   Scenario,
   Step,
+  Tag,
 } from '@cucumber/messages'
 
 export class CommentBlock {
@@ -16,18 +18,18 @@ export class CommentBlock {
   comments: ReadonlyArray<Comment>
 }
 
-export function groupByCommentBlock(comments: Comment[]): CommentBlock[] {
+export function groupByCommentBlock(comments: ReadonlyArray<Comment>): CommentBlock[] {
   const blocks = groupByBlock(comments, (comment: Comment) => comment.location)
-  return blocks.map((block) => {
-    const start = block[0].location
-    const finish = block[block.length - 1].location
-    return { start, finish, block }
+  return blocks.map((comments) => {
+    const start = comments[0].location
+    const finish = comments[comments.length - 1].location
+    return { start, finish, comments }
   })
 }
 
 export function groupByBlock<T>(
   elements: ReadonlyArray<T>,
-  location: (T) => Location
+  location: (value: T) => Location
 ): ReadonlyArray<ReadonlyArray<T>> {
   if (elements.length === 0) {
     return []
@@ -51,11 +53,11 @@ export function groupByBlock<T>(
 }
 
 export function startOf(
-  element: Feature | Rule | Background | Scenario | Examples | Step | DataTable
+  element: Feature | Rule | Background | Scenario | Examples | Step | DataTable | DocString
 ): Location {
   const locations = [element.location]
   if ('tags' in element) {
-    locations.push(...element.tags.map((value) => value.location))
+    locations.push(...element.tags.map((value: Tag) => value.location))
   }
   return locations.reduce((previousValue, currentValue) =>
     previousValue.line > currentValue.line ? currentValue : previousValue
