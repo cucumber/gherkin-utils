@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Changed
+- [Javascript] Extract pretty formatter and cli to `@cucumber/gherkin-formatter` and `@cucumber/gherkin-cli` respectively ([#216](https://github.com/cucumber/gherkin-utils/pull/216))
+
+### Deprecated
+- [Javascript] Deprecated `Query` in favor of `@cucumber/query` ([#216](https://github.com/cucumber/gherkin-utils/pull/216))
 
 ## [13.0.0] - 2026-11-30
 ### Changed
