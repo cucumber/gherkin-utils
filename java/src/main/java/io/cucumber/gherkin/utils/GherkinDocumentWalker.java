@@ -448,16 +448,34 @@ public final class GherkinDocumentWalker<Context, Consumer> {
         default void finishDocString(Context context, DocString docString) {
         }
 
-
+        /**
+         * Invoked when starting a tags section.
+         *
+         * @param context the context
+         * @param tags a list of all tags in this section.
+         */
         default void startTags(Context context, List<Tag> tags) {
         }
 
+        /**
+         * Invoked when handling a block of consecutive tags in a section. This
+         * handler may be invoked multiple times until all blocks of consecutive
+         * tags in this section have been handled.
+         *
+         * @param context the context
+         * @param tags a list of all tags on a block of consecutive lines.
+         */
         default void handleTags(Context context, List<Tag> tags) {
         }
 
+        /**
+         * Invoked when finishing a tags section.
+         *
+         * @param context the context
+         * @param tags a list of all tags in this section.
+         */
         default void finishTags(Context context, List<Tag> tags) {
         }
-
 
         default void startDetachedComments(Context context, List<Comment> comments) {
         }
